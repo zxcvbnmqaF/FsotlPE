@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FsotlPE Server - Minecraft 基岩版 0.14.x 服务器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+        
+        body {
+            background: #1a2938;
+            color: #e0e0e0;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        header {
+            background: #0d1b28;
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 2px solid #2e7d32;
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #fff;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: #2e7d32;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+        
+        nav li {
+            margin: 5px;
+        }
+        
+        nav a {
+            color: #b0b0b0;
+            text-decoration: none;
+            font-size: 16px;
+            padding: 8px 12px;
+            border-radius: 4px;
+            display: block;
+        }
+        
+        nav a:hover, nav a.active {
+            color: #4CAF50;
+            background: rgba(76, 175, 80, 0.15);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 15px;
+        }
+        
+        .hero {
+            text-align: center;
+            padding: 40px 20px;
+            background: #0f1c2e;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border: 1px solid #2e7d32;
+        }
+        
+        .hero h1 {
+            font-size: 32px;
+            margin-bottom: 15px;
+            color: #4CAF50;
+        }
+        
+        .hero p {
+            font-size: 18px;
+            max-width: 800px;
+            margin: 0 auto 20px;
+            color: #b0b0b0;
+        }
+        
+        .server-address {
+            background: #0d1b28;
+            padding: 15px 25px;
+            border-radius: 25px;
+            font-size: 20px;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            border: 2px solid #4CAF50;
+            display: inline-block;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: #4CAF50;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 16px;
+            margin: 10px;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-secondary {
+            background: #FF9800;
+        }
+        
+        .server-status-section {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            margin-bottom: 15px;
+            font-size: 24px;
+            color: #fff;
+            padding-left: 10px;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .server-info-card {
+            background: #1e252e;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(76, 175, 80, 0.1);
+        }
+        
+        .server-info-card h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #4CAF50;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .server-info-card p {
+            font-size: 16px;
+            margin-bottom: 10px;
+            padding-left: 15px;
+            position: relative;
+        }
+        
+        .server-info-card p:before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: #FF9800;
+        }
+        
+        .server-status-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .status-card {
+            background: #141e2b;
+            border-radius: 8px;
+            padding: 20px;
+            flex: 1 1 250px;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .status-card h3 {
+            color: #b0b0b0;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .status-card p {
+            font-size: 22px;
+            font-weight: bold;
+            color: #fff;
+        }
+        
+        .status-online {
+            color: #4CAF50 !important;
+        }
+        
+        .status-offline {
+            color: #ff5252 !important;
+        }
+        
+        .donation-section {
+            background: #141e2b;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 152, 0, 0.1);
+        }
+        
+        .donation-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .donation-card {
+            background: #1e252e;
+            border-radius: 8px;
+            padding: 20px;
+            flex: 1 1 300px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .donation-card h3 {
+            margin-bottom: 15px;
+            color: #fff;
+            font-size: 20px;
+        }
+        
+        .payment-methods {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .payment-method {
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+        
+        .payment-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        
+        .wechat .payment-icon {
+            color: #07C160;
+        }
+        
+        .alipay .payment-icon {
+            color: #1677FF;
+        }
+        
+        .payment-method p {
+            font-size: 14px;
+            color: #b0b0b0;
+            font-weight: 500;
+        }
+        
+        .exchange-rate {
+            background: rgba(76, 175, 80, 0.15);
+            padding: 8px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-weight: bold;
+            color: #4CAF50;
+            font-size: 16px;
+            display: inline-block;
+        }
+        
+        .page-section {
+            display: none;
+        }
+        
+        .page-section.active {
+            display: block;
+        }
+        
+        footer {
+            background: #0d1b28;
+            padding: 30px 20px;
+            text-align: center;
+            margin-top: 40px;
+            border-top: 1px solid rgba(76, 175, 80, 0.2);
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #1e252e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 18px;
+        }
+        
+        .contact-info {
+            margin: 15px 0;
+            font-size: 16px;
+            color: #b0b0b0;
+        }
+        
+        .contact-info p {
+            margin: 8px 0;
+        }
+        
+        .copyright {
+            color: #b0b0b0;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .nav-container {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            nav ul {
+                justify-content: center;
+            }
+            
+            .hero {
+                padding: 30px 15px;
+            }
+            
+            .hero h1 {
+                font-size: 26px;
+            }
+            
+            .hero p {
+                font-size: 16px;
+            }
+            
+            .server-address {
+                font-size: 16px;
+                padding: 12px 20px;
+            }
+            
+            .btn {
+                padding: 10px 25px;
+                font-size: 14px;
+                margin: 8px;
+            }
+            
+            .payment-methods {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .section-title {
+                font-size: 20px;
+            }
+            
+            .server-info-card {
+                padding: 15px;
+            }
+            
+            .server-info-card h3 {
+                font-size: 18px;
+            }
+            
+            .server-address {
+                font-size: 14px;
+            }
+        }
+
+        /* 加载动画 */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4CAF50;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+.payment-icon {
+    width: 120px;  /* 调整二维码图片大小 */
+    height: 120px;
+    margin-bottom: 10px;
+    object-fit: contain;  /* 保持图片比例 */
+}
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <header>
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">F</div>
+                <span>FsotlPE Server</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="nav-link active" data-page="home">首页</a></li>
+                    <li><a href="#" class="nav-link" data-page="guide">玩家指南</a></li>
+                    <li><a href="#" class="nav-link" data-page="rules">规则</a></li>
+                    <li><a href="#" class="nav-link" data-page="donate">捐赠</a></li>
+                    <li><a href="#" class="nav-link" data-page="about">关于</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主内容区域 -->
+    <div class="container">
+        <!-- 首页 -->
+        <section id="home-page" class="page-section active">
+            <div class="hero">
+                <h1>FsotlPE Server</h1>
+                <p>Minecraft携带版0.14.x生存服务器</p>
+                <div class="server-address">fxt.ink:19132</div>
+                <div>
+                    <a href="#" class="btn">立即加入游戏</a>
+                </div>
+            </div>
+            
+            <!-- 服务器状态区域 -->
+            <div class="server-status-section">
+                <h2 class="section-title">服务器实时状态</h2>
+                <div id="server-status-container">
+                    <div class="server-status-grid">
+                        <div class="status-card">
+                            <h3>服务器状态</h3>
+                            <p id="server-status" class="status-offline">检查中...</p>
+                        </div>
+                        <div class="status-card">
+                            <h3>在线玩家</h3>
+                            <p id="online-players">-/-</p>
+                        </div>
+                        <div class="status-card">
+                            <h3>服务器延迟</h3>
+                            <p id="server-ping">- ms</p>
+                        </div>
+                        <div class="status-card">
+                            <h3>服务器版本</h3>
+                            <p id="server-version">0.14.x</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 玩家指南 -->
+        <section id="guide-page" class="page-section">
+            <h2 class="section-title">玩家指南</h2>
+            <div class="server-info-card">
+                <h3>加入服务器指南</h3>
+                <p>确保您运行的是 Minecraft 基岩版 0.14.x</p>
+                <p>在游戏主界面点击"游戏"菜单</p>
+                <p>选择"服务器"选项卡</p>
+                <p>点击"添加服务器"，输入以下信息：</p>
+                <p><strong>服务器名称：</strong> FsotlPE</p>
+                <p><strong>服务器地址：</strong> fxt.ink</p>
+                <p><strong>端口：</strong> 19132</p>
+            </div>
+            
+            <div class="server-info-card">
+                <h3>游戏玩法指南</h3>
+                <p>施工中...</p>
+            </div>
+        </section>
+        
+        <!-- 规则页 -->
+        <section id="rules-page" class="page-section">
+            <h2 class="section-title">服务器规则</h2>
+            <div class="server-info-card">
+                <h3>基本规则</h3>
+                <p>禁止使用任何作弊客户端或外挂程序</p>
+                <p>禁止恶意破坏他人建筑或领地</p>
+                <p>禁止利用游戏BUG或漏洞获取利益</p>
+                <p>禁止在公共频道刷屏或发送广告</p>
+                <p>禁止任何形式的歧视或人身攻击</p>
+                <p>禁止未经授权的商业行为</p>
+            </div>
+            
+            <div class="server-info-card">
+                <h3>惩罚条例</h3>
+                <p>初次违规：警告并回滚非法操作</p>
+                <p>二次违规：禁言或临时封禁1-3天</p>
+                <p>严重违规或屡次违规：永久封禁</p>
+                <p>作弊行为：直接永久封禁</p>
+            </div>
+        </section>
+        
+<!-- 捐赠页 -->
+<section id="donate-page" class="page-section">
+    <div class="donation-section">
+        <h2 class="section-title">支持服务器发展</h2>
+        <p>您的捐赠将用于服务器维护与升级，提供更稳定的游戏体验</p>
+        
+        <div class="donation-grid">
+            <div class="donation-card">
+                <h3>微信支付</h3>
+                <div class="payment-methods">
+                    <a href="wx.png" class="payment-link" target="_blank">
+                        <div class="payment-method wechat">
+                            <div class="payment-icon">微</div>
+                            <p>点击前往微信支付</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="exchange-rate">1元 = 100点券</div>
+                <p>支付后请备注您的游戏ID</p>
+            </div>
+            
+            <div class="donation-card">
+                <h3>支付宝支付</h3>
+                <div class="payment-methods">
+                    <a href="zfb.png" class="payment-link" target="_blank">
+                        <div class="payment-method alipay">
+                            <div class="payment-icon">支</div>
+                            <p>点击前往支付宝支付</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="exchange-rate">1元 = 100点券</div>
+                <p>支付后请备注您的游戏ID</p>
+            </div>
+        </div>
+        
+        <div class="server-info-card" style="margin-top: 20px;">
+            <h3>捐赠说明</h3>
+            <p>点券将在您捐赠后96小时内发放至游戏账号</p>
+            <p>点券可用于兑换游戏内特殊物品、特权</p>
+            <p>所有捐赠不可退款，请谨慎操作</p>
+        </div>
+    </div>
+</section>
+
+<style>
+    /* 新增支付链接样式 */
+    .payment-link {
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+    
+    .payment-link:hover .payment-method {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateY(-3px);
+    }
+    
+    .payment-method {
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+    
+    .payment-method p {
+        margin-top: 10px;
+        font-weight: bold;
+        color: #4CAF50;
+    }
+    
+    .wechat .payment-icon {
+        color: #07C160;
+        font-size: 40px;
+    }
+    
+    .alipay .payment-icon {
+        color: #1677FF;
+        font-size: 40px;
+    }
+</style>
+        
+        <!-- 关于页 -->
+        <section id="about-page" class="page-section">
+            <h2 class="section-title">关于 FsotlPE</h2>
+            <div class="server-info-card">
+                <h3>服务器介绍</h3>
+                <p>FsotlPE Server 创建于2025年</p>
+                <p>一个服务器</p>
+                <p>目前服务器拥有每日1+活跃玩家，是最小的0.14.x版本社区之一</p>
+            </div>
+            
+            <div class="server-info-card">
+                <h3>管理团队</h3>
+                <p><strong>创始人 & 管理员：</strong>zxcvbnmqa</p>
+            </div>
+            
+            <div class="server-info-card">
+                <h3>联系方式</h3>
+<p><strong>官方QQ群：</strong> 1035131330</p>
+                <p><strong>邮箱：</strong> winkoes@outlook.com / winkoes@163.com</p>
+                <p><strong>问题反馈：</strong> 通过QQ群或邮箱提交</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="footer-content">
+            <div class="logo">
+                <div class="logo-icon">F</div>
+                <span>FsotlPE Server</span>
+            </div>
+            
+            <div class="contact-info">
+                <p>QQ群: 1035131330</p>
+                <p>邮箱: winkoes@outlook.com / winkoes@163.com</p>
+            </div>
+            
+            <div class="copyright">
+                &copy; 2025 FsotlPE Server. 本站与 Mojang 或 Microsoft 无关联。Minecraft 是 Mojang 的注册商标。
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 页面导航功能
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // 更新活动导航项
+                document.querySelectorAll('.nav-link').forEach(item => {
+                    item.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // 显示对应页面
+                const targetPage = this.getAttribute('data-page');
+                document.querySelectorAll('.page-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.getElementById(`${targetPage}-page`).classList.add('active');
+                
+                // 滚动到页面顶部
+                window.scrollTo(0, 0);
+            });
+        });
+        
+        // 服务器状态检查函数
+        async function checkServerStatus() {
+            const serverAddress = "fxt.ink";
+            const serverPort = 19132;
+            const statusElement = document.getElementById('server-status');
+            const playersElement = document.getElementById('online-players');
+            const pingElement = document.getElementById('server-ping');
+            const versionElement = document.getElementById('server-version');
+            
+            // 显示加载状态
+            statusElement.textContent = "检查中...";
+            statusElement.className = "status-offline";
+            playersElement.textContent = "-/-";
+            pingElement.textContent = "- ms";
+            
+            try {
+                // 使用Minecraft服务器状态API
+                const startTime = Date.now();
+                const response = await fetch(`https://api.mcsrvstat.us/bedrock/2/${serverAddress}:${serverPort}`);
+                const endTime = Date.now();
+                const ping = endTime - startTime;
+                
+                if (!response.ok) throw new Error("API请求失败");
+                
+                const data = await response.json();
+                
+                if (data.online) {
+                    statusElement.textContent = "在线";
+                    statusElement.className = "status-online";
+                    playersElement.textContent = `${data.players.online}/${data.players.max}`;
+                    pingElement.textContent = `${ping} ms`;
+                    versionElement.textContent = data.version || "0.14.x";
+                } else {
+                    statusElement.textContent = "离线";
+                    statusElement.className = "status-offline";
+                    playersElement.textContent = "-/-";
+                    pingElement.textContent = "- ms";
+                    versionElement.textContent = "0.14.x";
+                }
+            } catch (error) {
+                console.error("服务器状态检查失败:", error);
+                statusElement.textContent = "检查失败";
+                statusElement.className = "status-offline";
+                playersElement.textContent = "-/-";
+                pingElement.textContent = "- ms";
+                versionElement.textContent = "0.14.x";
+            }
+        }
+        
+        // 初始化页面
+        window.onload = function() {
+            // 立即检查服务器状态
+            checkServerStatus();
+            
+            // 每60秒自动刷新一次状态
+            setInterval(checkServerStatus, 60000);
+            
+            // 添加手动刷新按钮事件
+            const joinBtn = document.querySelector('.btn');
+            if (joinBtn) {
+                joinBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    checkServerStatus();
+                });
+            }
+        };
+    </script>
+</body>
+</html>
